@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin & Kasir - kinĆlear Laundry</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN ADMIN -->
+  <div id="admin-login-view" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="card" style="max-width: 400px; width: 100%;">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--primary-dark);">🫧 Login Admin / Kasir</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Default: <strong>admin</strong> / <strong>admin123</strong></p>
+      </div>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="admin-user" value="admin" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="admin-pass" value="admin123" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 0.8rem;">Masuk ke Dashboard</button>
+        <a href="index.html" class="btn btn-outline" style="width: 100%;">← Kembali ke Halaman Pelanggan</a>
+      </form>
+    </div>
+  </div>
+
+  <!-- HALAMAN DASHBOARD ADMIN -->
+  <div id="admin-dashboard-view" style="display: none;">
+    <nav class="navbar">
+      <a href="admin.html" class="brand">kinĆlear Admin Laundry</a>
+      <div class="nav-links">
+        <a href="index.html" target="_blank">Lihat Web Pelanggan ↗</a>
+        <button onclick="logoutAdmin()" class="btn btn-danger btn-sm">Keluar</button>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- KARTU RINGKASAN STATISTIK & LAPORAN PENDAPATAN -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <h2>Ringkasan Operasional & Keuangan</h2>
+        <input type="month" id="filter-month" onchange="renderDashboard()" style="width: auto; margin: 0;" />
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Pendapatan Hari Ini</span>
+          <h3 id="stat-daily">Rp 0</h3>
+        </div>
+        <div class="stat-card">
+          <span>Pendapatan Bulan Terpilih</span>
+          <h3 id="stat-monthly">Rp 0</h3>
+        </div>
+        <div class="stat-card">
+          <span>Cucian Dalam Proses</span>
+          <h3 id="stat-active">0</h3>
+        </div>
+        <div class="stat-card">
+          <span>Total Seluruh Transaksi</span>
+          <h3 id="stat-total-orders">0</h3>
+        </div>
+      </div>
+
+      <!-- TABEL MANAJEMEN DATA ORDER (CRUD) -->
+      <div class="card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.6rem;">
+          <h3>Manajemen Data Order</h3>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <input type="text" id="search-order" placeholder="Cari invoice / nama..." oninput="renderOrdersTable()" style="width: 210px; margin: 0;" />
+            <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Tambah Order Baru</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice & Tgl</th>
+                <th>Pelanggan</th>
+                <th>Layanan & Qty</th>
+                <th>Total</th>
+                <th>Status Cucian</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MANAJEMEN DAFTAR PAKET / LAYANAN -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3>Daftar Paket & Layanan</h3>
+          <button class="btn btn-primary btn-sm" onclick="openServiceModal()">+ Tambah Layanan</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Layanan</th>
+                <th>Satuan</th>
+                <th>Harga</th>
+                <th>Estimasi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="services-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT ORDER -->
+  <div id="order-modal" class="modal">
+    <div class="modal-content">
+      <h3 id="order-modal-title" style="margin-bottom: 1rem;">Tambah Order Manual</h3>
+      <form onsubmit="saveAdminOrder(event)">
+        <input type="hidden" id="edit-order-invoice" />
+        <div class="form-group">
+          <label>Nama Pelanggan</label>
+          <input type="text" id="adm-cust-name" required />
+        </div>
+        <div class="form-group">
+          <label>No. WhatsApp</label>
+          <input type="tel" id="adm-cust-phone" required />
+        </div>
+        <div class="form-group">
+          <label>Alamat</label>
+          <input type="text" id="adm-cust-address" required />
+        </div>
+        <div class="form-group">
+          <label>Layanan</label>
+          <select id="adm-service-id" required></select>
+        </div>
+        <div class="form-group">
+          <label>Berat Aktual (Kg) / Jumlah (Pcs)</label>
+          <input type="number" id="adm-qty" step="0.5" min="0.5" required />
+        </div>
+        <div class="form-group">
+          <label>Metode</label>
+          <select id="adm-pickup">
+            <option value="Datang Langsung">Datang Langsung</option>
+            <option value="Antar-Jemput">Antar-Jemput</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="adm-status"></select>
+        </div>
+        <div style="display: flex; gap: 0.6rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('order-modal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT LAYANAN -->
+  <div id="service-modal" class="modal">
+    <div class="modal-content">
+      <h3 id="service-modal-title" style="margin-bottom: 1rem;">Tambah Paket Layanan</h3>
+      <form onsubmit="saveAdminService(event)">
+        <input type="hidden" id="edit-service-id" />
+        <div class="form-group">
+          <label>Nama Paket Layanan</label>
+          <input type="text" id="srv-name" placeholder="Contoh: Cuci Setrika Wangi" required />
+        </div>
+        <div class="form-group">
+          <label>Satuan</label>
+          <select id="srv-unit">
+            <option value="Kg">Kilogram (Kg)</option>
+            <option value="Pcs">Satuan (Pcs)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Harga per Satuan (Rp)</label>
+          <input type="number" id="srv-price" min="1000" step="500" required />
+        </div>
+        <div class="form-group">
+          <label>Estimasi Pengerjaan</label>
+          <input type="text" id="srv-estimate" placeholder="Contoh: 2 Hari" required />
+        </div>
+        <div style="display: flex; gap: 0.6rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('service-modal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Layanan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Set default filter bulan ke bulan berjalan
+    document.getElementById('filter-month').value = new Date().toISOString().slice(0, 7);
+
+    // Cek autentikasi admin
+    function checkAdminAuth() {
+      const isLoggedIn = localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true';
+      document.getElementById('admin-login-view').style.display = isLoggedIn ? 'none' : 'flex';
+      document.getElementById('admin-dashboard-view').style.display = isLoggedIn ? 'block' : 'none';
+      if (isLoggedIn) renderDashboard();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('admin-user').value;
+      const p = document.getElementById('admin-pass').value;
+      if (u === 'admin' && p === 'admin123') {
+        localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
+        checkAdminAuth();
+      } else {
+        alert('Username atau password salah!');
+      }
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+      checkAdminAuth();
+    }
+
+    // Render seluruh komponen dashboard
+    function renderDashboard() {
+      renderStats();
+      renderOrdersTable();
+      renderServicesTable();
+    }
+
+    // Hitung Rekap Pendapatan Harian & Bulanan
+    function renderStats() {
+      const orders = getOrders();
+      const today = new Date().toISOString().split('T')[0];
+      const selectedMonth = document.getElementById('filter-month').value;
+
+      const dailyIncome = orders
+        .filter(o => o.date === today)
+        .reduce((sum, o) => sum + o.totalPrice, 0);
+
+      const monthlyIncome = orders
+        .filter(o => o.date.startsWith(selectedMonth))
+        .reduce((sum, o) => sum + o.totalPrice, 0);
+
+      const activeCount = orders.filter(o => o.status !== 'Selesai').length;
+
+      document.getElementById('stat-daily').innerText = formatRupiah(dailyIncome);
+      document.getElementById('stat-monthly').innerText = formatRupiah(monthlyIncome);
+      document.getElementById('stat-active').innerText = `${activeCount} Cucian`;
+      document.getElementById('stat-total-orders').innerText = `${orders.length} Order`;
+    }
+
+    // Render Tabel Order
+    function renderOrdersTable() {
+      const orders = getOrders();
+      const keyword = document.getElementById('search-order').value.toLowerCase();
+      const filtered = orders.filter(o =>
+        o.invoice.toLowerCase().includes(keyword) ||
+        o.customerName.toLowerCase().includes(keyword)
+      );
+
+      document.getElementById('orders-table-body').innerHTML = filtered.map(o => `
+        <tr>
+          <td><strong>${o.invoice}</strong><br/><small style="color:var(--text-muted)">${o.date}</small></td>
+          <td>${o.customerName}<br/><small style="color:var(--text-muted)">${o.phone} (${o.pickupType})</small></td>
+          <td>${o.serviceName}<br/><small><strong>${o.qty} ${o.unit}</strong></small></td>
+          <td><strong>${formatRupiah(o.totalPrice)}</strong></td>
+          <td>
+            <select onchange="quickUpdateStatus('${o.invoice}', this.value)" style="padding: 0.35rem; font-size: 0.85rem; margin: 0;">
+              ${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="openOrderModal('${o.invoice}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.invoice}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Update Status Cucian Langsung dari Tabel
+    function quickUpdateStatus(invoice, newStatus) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.invoice === invoice);
+      if (idx !== -1) {
+        orders[idx].status = newStatus;
+        saveOrders(orders);
+        renderStats();
+      }
+    }
+
+    // CRUD Order: Buka Modal Tambah/Edit
+    function openOrderModal(invoice = null) {
+      const services = getServices();
+      document.getElementById('adm-service-id').innerHTML = services.map(s =>
+        `<option value="${s.id}">${s.name} (${formatRupiah(s.price)}/${s.unit})</option>`
+      ).join('');
+
+      document.getElementById('adm-status').innerHTML = ORDER_STATUSES.map(st =>
+        `<option value="${st}">${st}</option>`
+      ).join('');
+
+      if (invoice) {
+        const order = getOrders().find(o => o.invoice === invoice);
+        document.getElementById('order-modal-title').innerText = `Edit Order (${invoice})`;
+        document.getElementById('edit-order-invoice').value = invoice;
+        document.getElementById('adm-cust-name').value = order.customerName;
+        document.getElementById('adm-cust-phone').value = order.phone;
+        document.getElementById('adm-cust-address').value = order.address;
+        document.getElementById('adm-service-id').value = order.serviceId;
+        document.getElementById('adm-qty').value = order.qty;
+        document.getElementById('adm-pickup').value = order.pickupType;
+        document.getElementById('adm-status').value = order.status;
+      } else {
+        document.getElementById('order-modal-title').innerText = 'Tambah Order Baru';
+        document.getElementById('edit-order-invoice').value = '';
+        document.getElementById('adm-cust-name').value = '';
+        document.getElementById('adm-cust-phone').value = '';
+        document.getElementById('adm-cust-address').value = '';
+        document.getElementById('adm-qty').value = 1;
+      }
+      document.getElementById('order-modal').classList.add('show');
+    }
+
+    function saveAdminOrder(e) {
+      e.preventDefault();
+      const orders = getOrders();
+      const services = getServices();
+      const editInvoice = document.getElementById('edit-order-invoice').value;
+      const serviceId = parseInt(document.getElementById('adm-service-id').value);
+      const service = services.find(s => s.id === serviceId);
+      const qty = parseFloat(document.getElementById('adm-qty').value);
+
+      const orderData = {
+        invoice: editInvoice || generateInvoiceNumber(),
+        customerName: document.getElementById('adm-cust-name').value.trim(),
+        phone: document.getElementById('adm-cust-phone').value.trim(),
+        address: document.getElementById('adm-cust-address').value.trim(),
+        serviceId: service.id,
+        serviceName: service.name,
+        unit: service.unit,
+        pricePerUnit: service.price,
+        qty: qty,
+        pickupType: document.getElementById('adm-pickup').value,
+        totalPrice: service.price * qty,
+        status: document.getElementById('adm-status').value,
+        notes: '-',
+        date: editInvoice ? orders.find(o => o.invoice === editInvoice).date : new Date().toISOString().split('T')[0]
+      };
+
+      if (editInvoice) {
+        const idx = orders.findIndex(o => o.invoice === editInvoice);
+        orders[idx] = orderData;
+      } else {
+        orders.unshift(orderData);
+      }
+
+      saveOrders(orders);
+      closeModal('order-modal');
+      renderDashboard();
+    }
+
+    function deleteOrder(invoice) {
+      if (!confirm(`Hapus pesanan ${invoice}?`)) return;
+      const updated = getOrders().filter(o => o.invoice !== invoice);
+      saveOrders(updated);
+      renderDashboard();
+    }
+
+    // CRUD Paket / Layanan
+    function renderServicesTable() {
+      const services = getServices();
+      document.getElementById('services-table-body').innerHTML = services.map(s => `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.unit}</td>
+          <td>${formatRupiah(s.price)}</td>
+          <td>${s.estimate}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="openServiceModal(${s.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteService(${s.id})">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openServiceModal(id = null) {
+      if (id) {
+        const srv = getServices().find(s => s.id === id);
+        document.getElementById('service-modal-title').innerText = 'Edit Paket Layanan';
+        document.getElementById('edit-service-id').value = srv.id;
+        document.getElementById('srv-name').value = srv.name;
+        document.getElementById('srv-unit').value = srv.unit;
+        document.getElementById('srv-price').value = srv.price;
+        document.getElementById('srv-estimate').value = srv.estimate;
+      } else {
+        document.getElementById('service-modal-title').innerText = 'Tambah Paket Layanan';
+        document.getElementById('edit-service-id').value = '';
+        document.getElementById('srv-name').value = '';
+        document.getElementById('srv-price').value = '';
+        document.getElementById('srv-estimate').value = '';
+      }
+      document.getElementById('service-modal').classList.add('show');
+    }
+
+    function saveAdminService(e) {
+      e.preventDefault();
+      const services = getServices();
+      const editId = document.getElementById('edit-service-id').value;
+
+      const data = {
+        id: editId ? parseInt(editId) : Date.now(),
+        name: document.getElementById('srv-name').value.trim(),
+        unit: document.getElementById('srv-unit').value,
+        price: parseFloat(document.getElementById('srv-price').value),
+        estimate: document.getElementById('srv-estimate').value.trim()
+      };
+
+      if (editId) {
+        const idx = services.findIndex(s => s.id === parseInt(editId));
+        services[idx] = data;
+      } else {
+        services.push(data);
+      }
+
+      saveServices(services);
+      closeModal('service-modal');
+      renderServicesTable();
+    }
+
+    function deleteService(id) {
+      if (!confirm('Hapus paket layanan ini?')) return;
+      saveServices(getServices().filter(s => s.id !== id));
+      renderServicesTable();
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('show');
+    }
+
+    checkAdminAuth();
+  </script>
+</body>
+</html>

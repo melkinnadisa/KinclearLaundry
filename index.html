@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>kinĆlear Laundry - Antar Jemput Cepat & Higienis</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="brand">kinĆlear Laundry</a>
+    <div class="nav-links">
+      <a href="#layanan" class="hide-mobile">Daftar Harga</a>
+      <a href="#lacak" class="hide-mobile">Cek Status</a>
+      <a href="#pesan" class="hide-mobile">Pesan Antar-Jemput</a>
+      <button id="btn-customer-auth" class="btn btn-outline btn-sm" onclick="toggleCustomerModal()">Masuk Pelanggan</button>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <header class="hero">
+    <span class="badge" style="margin-bottom: 0.8rem;">Gratis Antar-Jemput Area Kota</span>
+    <h1>Bersih Maksimal, Wangi Tahan Lama, Rapi Seketika.</h1>
+    <p>Pesan layanan laundry antar-jemput secara online dalam hitungan detik atau pantau status cucian Anda secara real-time menggunakan nomor invoice.</p>
+    <div class="hero-actions">
+      <a href="#pesan" class="btn btn-primary">Pesan Sekarang</a>
+      <a href="#layanan" class="btn btn-outline">Lihat Daftar Harga</a>
+    </div>
+  </header>
+
+  <!-- FORM CEK STATUS CUCIAN -->
+  <section id="lacak" style="padding: 0 5%;">
+    <div class="track-box">
+      <h3 style="font-size: 1.1rem; margin-bottom: 0.2rem;">Cek Status Cucian & Struk Digital</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Contoh invoice : <strong>INV-20261211-101</strong></p>
+      <form class="track-form" onsubmit="trackOrder(event)">
+        <input type="text" id="track-input" placeholder="Masukkan Nomor Invoice" required />
+        <button type="submit" class="btn btn-primary">Lacak</button>
+      </form>
+      <div id="track-result"></div>
+    </div>
+  </section>
+
+  <!-- DAFTAR HARGA & LAYANAN -->
+  <section id="layanan" class="container">
+    <div class="section-title">
+      <h2>Daftar Paket & Layanan</h2>
+      <p>Harga transparan dengan kualitas deterjen ramah lingkungan</p>
+    </div>
+    <div id="service-list" class="grid-3">
+      <!-- Dirender otomatis oleh JavaScript -->
+    </div>
+  </section>
+
+  <!-- FORM PEMESANAN ANTAR-JEMPUT -->
+  <section id="pesan" class="container" style="padding-top: 0;">
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-bottom: 0.3rem;">Buat Pesanan Antar-Jemput</h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+          Bisa pesan langsung tanpa login, atau masuk untuk mengisi data otomatis.
+        </p>
+
+        <form onsubmit="submitCustomerOrder(event)">
+          <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" id="order-name" placeholder="Masukkan nama Anda" required />
+          </div>
+          <div class="form-group">
+            <label>Nomor WhatsApp / HP</label>
+            <input type="tel" id="order-phone" placeholder="0812xxxxxxxx" required />
+          </div>
+          <div class="form-group">
+            <label>Metode Layanan</label>
+            <select id="order-pickup">
+              <option value="Antar-Jemput">Kurir Antar-Jemput ke Alamat</option>
+              <option value="Datang Langsung">Antar Sendiri ke Outlet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Alamat Penjemputan</label>
+            <textarea id="order-address" rows="2" placeholder="Nama jalan, nomor rumah, patokan" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Pilih Paket Layanan</label>
+            <select id="order-service" onchange="updateEstimateTotal()" required></select>
+          </div>
+          <div class="form-group">
+            <label>Perkiraan Berat (Kg) / Jumlah (Pcs)</label>
+            <input type="number" id="order-qty" min="1" step="0.5" value="2" oninput="updateEstimateTotal()" required />
+          </div>
+          <div class="form-group">
+            <label>Catatan Tambahan (Opsional)</label>
+            <input type="text" id="order-notes" placeholder="Contoh: Jangan pakai pewangi menyengat" />
+          </div>
+
+          <div style="background: var(--primary-light); padding: 0.9rem; border-radius: 8px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 500;">Estimasi Biaya:</span>
+            <strong id="order-estimate-price" style="font-size: 1.2rem; color: var(--primary-dark);">Rp 14.000</strong>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Konfirmasi Pesanan</button>
+        </form>
+      </div>
+
+      <!-- INFO ALUR & RIWAYAT PESANAN PELANGGAN LOGIN -->
+      <div>
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h3 style="margin-bottom: 0.8rem;">Cara Kerja Layanan Kami</h3>
+          <ol style="padding-left: 1.2rem; color: var(--text-muted); font-size: 0.95rem; display: flex; flex-direction: column; gap: 0.6rem;">
+            <li><strong>Pesan Online:</strong> Isi formulir di samping dan dapatkan Nomor Invoice serta Struk Digital seketika.</li>
+            <li><strong>Penjemputan & Penimbangan:</strong> Kurir menjemput cucian dan menimbang berat aktual.</li>
+            <li><strong>Proses Cuci & Setrika:</strong> Pantau status cucian Anda kapan saja via kolom Cek Status.</li>
+            <li><strong>Pengantaran:</strong> Cucian bersih dan wangi diantar kembali ke depan pintu Anda.</li>
+          </ol>
+        </div>
+
+        <div id="customer-history-box" class="card" style="display: none;">
+          <h3 style="margin-bottom: 0.6rem;">Riwayat Pesanan Saya</h3>
+          <div id="customer-history-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL LOGIN PELANGGAN (OPSIONAL) -->
+  <div id="customer-modal" class="modal">
+    <div class="modal-content">
+      <h3 style="margin-bottom: 0.4rem;">Masuk Akun Pelanggan</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Simpan profil Anda agar pemesanan berikutnya lebih cepat.</p>
+      <form onsubmit="loginCustomer(event)">
+        <div class="form-group">
+          <label>Nama Pelanggan</label>
+          <input type="text" id="login-cust-name" required />
+        </div>
+        <div class="form-group">
+          <label>Nomor WhatsApp</label>
+          <input type="tel" id="login-cust-phone" required />
+        </div>
+        <div class="form-group">
+          <label>Alamat Utama</label>
+          <textarea id="login-cust-address" rows="2" required></textarea>
+        </div>
+        <div style="display: flex; gap: 0.6rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="toggleCustomerModal()">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan & Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL STRUK DIGITAL -->
+  <div id="receipt-modal" class="modal">
+    <div class="modal-content">
+      <div id="printable-receipt">
+        <div style="text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 0.8rem;">
+          <h3 style="color: var(--primary-dark);">kinĆlear Laundry</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Struk Transaksi Digital</p>
+        </div>
+        <div id="receipt-detail-body" style="margin: 1rem 0;"></div>
+      </div>
+      <div style="display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1rem;">
+        <button class="btn btn-outline" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button class="btn btn-primary" onclick="closeReceiptModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <footer style="text-align: center; padding: 2rem; background: var(--white); border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.9rem;">
+    &copy; 2026 kinĆlear Laundry Management System.
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // Render daftar harga layanan ke halaman utama & dropdown form
+    function renderServices() {
+      const services = getServices();
+      const listEl = document.getElementById('service-list');
+      const selectEl = document.getElementById('order-service');
+
+      listEl.innerHTML = services.map(s => `
+        <div class="card">
+          <span class="badge">Estimasi ${s.estimate}</span>
+          <h3 style="margin-top: 0.7rem; font-size: 1.1rem;">${s.name}</h3>
+          <div class="price-tag">${formatRupiah(s.price)} <small style="font-size: 0.85rem; font-weight: 400; color: var(--text-muted);">/ ${s.unit}</small></div>
+          <a href="#pesan" onclick="selectService(${s.id})" class="btn btn-outline btn-sm" style="width: 100%; margin-top: 0.5rem;">Pilih Paket</a>
+        </div>
+      `).join('');
+
+      selectEl.innerHTML = services.map(s => `
+        <option value="${s.id}" data-price="${s.price}">${s.name} - ${formatRupiah(s.price)}/${s.unit}</option>
+      `).join('');
+
+      updateEstimateTotal();
+    }
+
+    function selectService(id) {
+      document.getElementById('order-service').value = id;
+      updateEstimateTotal();
+    }
+
+    function updateEstimateTotal() {
+      const selectEl = document.getElementById('order-service');
+      const selectedOption = selectEl.options[selectEl.selectedIndex];
+      if (!selectedOption) return;
+      const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+      const qty = parseFloat(document.getElementById('order-qty').value) || 0;
+      document.getElementById('order-estimate-price').innerText = formatRupiah(price * qty);
+    }
+
+    // Submit Pesanan Pelanggan
+    function submitCustomerOrder(e) {
+      e.preventDefault();
+      const services = getServices();
+      const serviceId = parseInt(document.getElementById('order-service').value);
+      const service = services.find(s => s.id === serviceId);
+      const qty = parseFloat(document.getElementById('order-qty').value);
+
+      const newOrder = {
+        invoice: generateInvoiceNumber(),
+        customerName: document.getElementById('order-name').value.trim(),
+        phone: document.getElementById('order-phone').value.trim(),
+        address: document.getElementById('order-address').value.trim(),
+        serviceId: service.id,
+        serviceName: service.name,
+        unit: service.unit,
+        pricePerUnit: service.price,
+        qty: qty,
+        pickupType: document.getElementById('order-pickup').value,
+        totalPrice: service.price * qty,
+        status: 'Diterima',
+        notes: document.getElementById('order-notes').value.trim() || '-',
+        date: new Date().toISOString().split('T')[0]
+      };
+
+      const orders = getOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
+
+      e.target.reset();
+      loadCustomerSession();
+      updateEstimateTotal();
+      showReceiptModal(newOrder.invoice);
+    }
+
+    // Lacak Status Cucian via Nomor Invoice
+    function trackOrder(e) {
+      e.preventDefault();
+      const query = document.getElementById('track-input').value.trim().toUpperCase();
+      const orders = getOrders();
+      const order = orders.find(o => o.invoice.toUpperCase() === query);
+      const resultEl = document.getElementById('track-result');
+
+      if (!order) {
+        resultEl.innerHTML = `<p style="color: var(--danger); margin-top: 1rem; font-size: 0.9rem;">Nomor invoice <strong>${query}</strong> tidak ditemukan.</p>`;
+        return;
+      }
+
+      const currentIdx = ORDER_STATUSES.indexOf(order.status);
+      const stepperHtml = ORDER_STATUSES.map((st, idx) => `
+        <div class="step ${idx <= currentIdx ? 'active' : ''}">
+          <div class="dot">${idx + 1}</div>
+          <span>${st}</span>
+        </div>
+      `).join('');
+
+      resultEl.innerHTML = `
+        <div class="receipt-box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong>${order.invoice}</strong>
+            <span class="badge">${order.status}</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">Pelanggan: ${order.customerName} (${order.pickupType})</p>
+          <div class="stepper">${stepperHtml}</div>
+          <div class="receipt-row"><span>Layanan</span><span>${order.serviceName}</span></div>
+          <div class="receipt-row"><span>Jumlah</span><span>${order.qty} ${order.unit}</span></div>
+          <div class="receipt-row" style="border:none; font-weight:bold;"><span>Total Tagihan</span><span>${formatRupiah(order.totalPrice)}</span></div>
+          <button onclick="showReceiptModal('${order.invoice}')" class="btn btn-primary btn-sm" style="width: 100%; margin-top: 0.8rem;">Lihat Struk Digital</button>
+        </div>
+      `;
+    }
+
+    // Tampilkan Modal Struk Digital
+    function showReceiptModal(invoiceCode) {
+      const order = getOrders().find(o => o.invoice === invoiceCode);
+      if (!order) return;
+
+      document.getElementById('receipt-detail-body').innerHTML = `
+        <div class="receipt-row"><span>No. Invoice</span><strong>${order.invoice}</strong></div>
+        <div class="receipt-row"><span>Tanggal</span><span>${order.date}</span></div>
+        <div class="receipt-row"><span>Pelanggan</span><span>${order.customerName}</span></div>
+        <div class="receipt-row"><span>No. HP</span><span>${order.phone}</span></div>
+        <div class="receipt-row"><span>Metode</span><span>${order.pickupType}</span></div>
+        <div class="receipt-row"><span>Layanan</span><span>${order.serviceName}</span></div>
+        <div class="receipt-row"><span>Kuantitas</span><span>${order.qty} ${order.unit} x ${formatRupiah(order.pricePerUnit)}</span></div>
+        <div class="receipt-row"><span>Status</span><span class="badge">${order.status}</span></div>
+        <div class="receipt-row" style="font-size: 1.05rem; font-weight: bold; color: var(--primary-dark); border-top: 2px solid var(--primary); margin-top: 0.5rem; padding-top: 0.6rem;">
+          <span>TOTAL BAYAR</span><span>${formatRupiah(order.totalPrice)}</span>
+        </div>
+      `;
+      document.getElementById('receipt-modal').classList.add('show');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.remove('show');
+    }
+
+    // Sistem Login Sederhana Pelanggan (Opsional)
+    function toggleCustomerModal() {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER_SESSION));
+      if (session) {
+        localStorage.removeItem(STORAGE_KEYS.CUSTOMER_SESSION);
+        loadCustomerSession();
+        return;
+      }
+      document.getElementById('customer-modal').classList.toggle('show');
+    }
+
+    function loginCustomer(e) {
+      e.preventDefault();
+      const user = {
+        name: document.getElementById('login-cust-name').value.trim(),
+        phone: document.getElementById('login-cust-phone').value.trim(),
+        address: document.getElementById('login-cust-address').value.trim()
+      };
+      localStorage.setItem(STORAGE_KEYS.CUSTOMER_SESSION, JSON.stringify(user));
+      document.getElementById('customer-modal').classList.remove('show');
+      loadCustomerSession();
+    }
+
+    function loadCustomerSession() {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER_SESSION));
+      const authBtn = document.getElementById('btn-customer-auth');
+      const historyBox = document.getElementById('customer-history-box');
+
+      if (session) {
+        authBtn.innerText = `Keluar (${session.name.split(' ')[0]})`;
+        document.getElementById('order-name').value = session.name;
+        document.getElementById('order-phone').value = session.phone;
+        document.getElementById('order-address').value = session.address;
+
+        // Tampilkan riwayat order berdasarkan nomor HP
+        const myOrders = getOrders().filter(o => o.phone === session.phone);
+        historyBox.style.display = 'block';
+        document.getElementById('customer-history-list').innerHTML = myOrders.length
+          ? myOrders.map(o => `
+              <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <strong style="font-size: 0.9rem;">${o.invoice}</strong><br/>
+                  <small style="color: var(--text-muted);">${o.serviceName} (${o.qty} ${o.unit})</small>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="showReceiptModal('${o.invoice}')">Struk (${o.status})</button>
+              </div>
+            `).join('')
+          : '<p style="font-size: 0.85rem; color: var(--text-muted);">Belum ada riwayat pesanan.</p>';
+      } else {
+        authBtn.innerText = 'Masuk Pelanggan';
+        historyBox.style.display = 'none';
+      }
+    }
+
+    renderServices();
+    loadCustomerSession();
+  </script>
+</body>
+</html>
